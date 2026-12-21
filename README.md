@@ -112,6 +112,21 @@ CREATE EXTENSION IF NOT EXISTS hypopg;
 - **Setup & Safety Guide (`/docs`):** Read-only role SQL, safety boundaries, nine-stage pipeline reference, and rollout checklist.
 - **Settings (`/settings`):** Theme (Dark/Light), live system health checks, optional `X-API-Key` header, and persistent default analysis options.
 
+## Product Screenshots
+
+The screenshots below show the local demo flow from the overview through a completed index recommendation.
+
+<table>
+  <tr>
+    <td><img src="docs/screenshots/overview.png" alt="QueryCoach overview with database status and recent analyses" width="100%"><br><sub>Overview</sub></td>
+    <td><img src="docs/screenshots/new-analysis.png" alt="New analysis form with SQL and benchmark settings" width="100%"><br><sub>New analysis</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/job-progress.png" alt="Completed analysis pipeline stages and event stream" width="100%"><br><sub>Job progress</sub></td>
+    <td><img src="docs/screenshots/recommendation.png" alt="Index recommendation with latency, storage, and write impact" width="100%"><br><sub>Recommendation</sub></td>
+  </tr>
+</table>
+
 ## Project Structure
 
 ```text
