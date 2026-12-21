@@ -1,0 +1,139 @@
+services:
+  app-db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: ${APP_DB_USER:-querycoach_app}
+      POSTGRES_PASSWORD: ${APP_DB_PASSWORD:-querycoach_app_dev}
+      POSTGRES_DB: ${APP_DB_NAME:-querycoach_app}
+    volumes:
+      - app_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - internal
+
+  queue:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - internal
+
+  demo-target:
+    build:
+      context: ..
+      dockerfile: infra/postgres-demo/Dockerfile
+    environment:
+      POSTGRES_USER: ${DEMO_DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DEMO_DB_PASSWORD:-demo_admin_pass}
+      POSTGRES_DB: ${DEMO_DB_NAME:-demo_ecommerce}
+      DEMO_RO_USER: ${DEMO_RO_USER:-querycoach}
+      DEMO_RO_PASSWORD: ${DEMO_RO_PASSWORD:-querycoach_demo_pass}
+      DEMO_DATASET_SCALE: ${DEMO_DATASET_SCALE:-dev}
+    command:
+      - postgres
+      - -c
+      - shared_preload_libraries=pg_stat_statements
+      - -c
+      - pg_stat_statements.track=all
+      - -c
+      - pg_stat_statements.max=5000
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - demo_target_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks:
+      - internal
+
+  sandbox-image-build:
+    build:
+      context: ./sandbox-image
+      args:
+        PG_MAJOR: "16"
+    image: ${SANDBOX_IMAGE:-querycoach-sandbox:pg16}
+    profiles: ["build-sandbox"]
+
+  api:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    env_file:
+      - path: ../.env
+        required: false
+    environment:
+      APP_DATABASE_URL: ${APP_DATABASE_URL:-postgresql+psycopg://querycoach_app:querycoach_app_dev@app-db:5432/querycoach_app}
+      REDIS_URL: ${REDIS_URL:-redis://queue:6379/0}
+    command: >
+      sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000"
+    ports:
+      - "${API_BIND_HOST:-127.0.0.1}:${API_PORT:-8000}:8000"
+    depends_on:
+      app-db:
+        condition: service_healthy
+      queue:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health')\""]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - internal
+
+  worker:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    env_file:
+      - path: ../.env
+        required: false
+    environment:
+      APP_DATABASE_URL: ${APP_DATABASE_URL:-postgresql+psycopg://querycoach_app:querycoach_app_dev@app-db:5432/querycoach_app}
+      REDIS_URL: ${REDIS_URL:-redis://queue:6379/0}
+      SANDBOX_IMAGE: ${SANDBOX_IMAGE:-querycoach-sandbox:pg16}
+    command: ["python", "-m", "app.jobs.worker"]
+    volumes:
+      # Docker socket is ONLY mounted on the worker, never on api or web.
+      - /var/run/docker.sock:/var/run/docker.sock
+    depends_on:
+      app-db:
+        condition: service_healthy
+      queue:
+        condition: service_healthy
+    networks:
+      - internal
+
+  web:
+    build:
+      context: ../frontend
+      dockerfile: Dockerfile
+    ports:
+      - "${WEB_BIND_HOST:-127.0.0.1}:${WEB_PORT:-5173}:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+      - internal
+
+volumes:
+  app_db_data:
+  redis_data:
+  demo_target_data:
+
+networks:
+  internal:
+    driver: bridge

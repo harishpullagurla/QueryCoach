@@ -1,0 +1,1 @@
+"""QueryCoach backend package."""
