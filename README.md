@@ -112,20 +112,13 @@ CREATE EXTENSION IF NOT EXISTS hypopg;
 - **Setup & Safety Guide (`/docs`):** Read-only role SQL, safety boundaries, nine-stage pipeline reference, and rollout checklist.
 - **Settings (`/settings`):** Theme (Dark/Light), live system health checks, optional `X-API-Key` header, and persistent default analysis options.
 
-## Product Screenshots
+## Demo Video
 
-The screenshots below show the local demo flow from the overview through a completed index recommendation.
+Walkthrough of QueryCoach running locally — from overview and query analysis through live 9-stage sandbox progress and the final index recommendation (~1m 28s).
 
-<table>
-  <tr>
-    <td><img src="docs/screenshots/overview.png" alt="QueryCoach overview with database status and recent analyses" width="100%"><br><sub>Overview</sub></td>
-    <td><img src="docs/screenshots/new-analysis.png" alt="New analysis form with SQL and benchmark settings" width="100%"><br><sub>New analysis</sub></td>
-  </tr>
-  <tr>
-    <td><img src="docs/screenshots/job-progress.png" alt="Completed analysis pipeline stages and event stream" width="100%"><br><sub>Job progress</sub></td>
-    <td><img src="docs/screenshots/recommendation.png" alt="Index recommendation with latency, storage, and write impact" width="100%"><br><sub>Recommendation</sub></td>
-  </tr>
-</table>
+[![Watch the QueryCoach demo video](docs/screenshots/overview.png)](https://github.com/harishpullagurla/QueryCoach/blob/main/demo/querycoach-demo.mp4)
+
+> Click the preview above (or open [`demo/querycoach-demo.mp4`](demo/querycoach-demo.mp4)) to watch or download the demo.
 
 ## Project Structure
 
@@ -142,7 +135,8 @@ QueryCoach/
 │   │   └── sandbox/                # Docker Python SDK sandbox lifecycle & reaper
 │   └── tests/                      # unit, safety, integration, and S1–S10 correctness tests
 ├── datasets/                       # Skewed dev/full dataset generator & S1–S10 scenarios
-├── docs/                           # Architecture Decision Records (ADRs)
+├── demo/                           # Local walkthrough video (querycoach-demo.mp4)
+├── docs/                           # Architecture Decision Records (ADRs) & screenshots
 ├── frontend/                       # React 18 + TypeScript + Vite + Recharts UI
 ├── infra/                          # Docker Compose, demo-target init, sandbox Dockerfile
 ├── .env.example                    # Safe environment configuration template
