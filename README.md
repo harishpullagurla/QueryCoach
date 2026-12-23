@@ -6,6 +6,14 @@ PostgreSQL query performance advisor that inspects slow queries, proposes B-tree
 
 > **Security notice:** v1 runs in local single-user mode and binds to `127.0.0.1` by default. **Do not expose the API beyond localhost without setting `API_KEY` in `.env` and terminating TLS in front of it.**
 
+## Demo Video
+
+Walkthrough of QueryCoach running locally — from overview and query analysis through live 9-stage sandbox progress and the final index recommendation (~1m 28s).
+
+[![Watch the QueryCoach demo video](docs/screenshots/overview.png)](https://jumpshare.com/share/wRzwQ791QgpfEJyNCtrF)
+
+> Click the preview above or **[watch the demo on Jumpshare](https://jumpshare.com/share/wRzwQ791QgpfEJyNCtrF)** (local copy: [`demo/querycoach-demo.mp4`](demo/querycoach-demo.mp4)).
+
 ## Features
 
 - **Read-only target enforcement:** SQLGlot single-`SELECT` allow-list, `default_transaction_read_only = on`, per-statement `statement_timeout`, and Fernet-encrypted write-only credentials.
@@ -111,14 +119,6 @@ CREATE EXTENSION IF NOT EXISTS hypopg;
 - **Compare Runs (`/compare`):** Side-by-side comparison of any two completed analyses.
 - **Setup & Safety Guide (`/docs`):** Read-only role SQL, safety boundaries, nine-stage pipeline reference, and rollout checklist.
 - **Settings (`/settings`):** Theme (Dark/Light), live system health checks, optional `X-API-Key` header, and persistent default analysis options.
-
-## Demo Video
-
-Walkthrough of QueryCoach running locally — from overview and query analysis through live 9-stage sandbox progress and the final index recommendation (~1m 28s).
-
-[![Watch the QueryCoach demo video](docs/screenshots/overview.png)](https://github.com/harishpullagurla/QueryCoach/blob/main/demo/querycoach-demo.mp4)
-
-> Click the preview above (or open [`demo/querycoach-demo.mp4`](demo/querycoach-demo.mp4)) to watch or download the demo.
 
 ## Project Structure
 
